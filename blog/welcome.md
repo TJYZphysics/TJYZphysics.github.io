@@ -5,6 +5,7 @@ summary: 欢迎来到 TJYZ Physics。我们从观察出发，把问题带进实�
 tags:
   - 社团札记
   - 物理
+homepage: false
 ---
 
 # 从一束光开始

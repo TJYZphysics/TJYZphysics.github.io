@@ -12,6 +12,7 @@ export interface BlogPost extends MarkdownDocument {
   cover?: string
   pinned: boolean
   featured: boolean
+  homepage?: boolean
 }
 
 const toTitle = (path: string) => {
@@ -82,6 +83,7 @@ export function normalizePost(path: string, raw: string): BlogPost {
     cover: typeof parsed.data.cover === 'string' ? parsed.data.cover : undefined,
     pinned: parsed.data.pinned === true,
     featured: parsed.data.featured === true,
+    homepage: parsed.data.homepage !== false,
     body,
     sourcePath: path,
   }
@@ -108,8 +110,9 @@ export function sortPosts(posts: BlogPost[]) {
 }
 
 export function selectHomepagePosts(posts: BlogPost[], limit = 6) {
-  const featured = posts.filter((post) => post.featured)
-  const remaining = posts.filter((post) => !post.featured)
+  const eligible = posts.filter((post) => post.homepage !== false)
+  const featured = eligible.filter((post) => post.featured)
+  const remaining = eligible.filter((post) => !post.featured)
   return [...featured, ...remaining].slice(0, limit)
 }
 

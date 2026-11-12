@@ -29,13 +29,14 @@ describe('Markdown content normalization', () => {
     expect(sortPosts(posts).map((post) => post.slug)).toEqual(['pinned', 'new'])
   })
 
-  it('keeps featured posts in the homepage selection', () => {
+  it('prioritizes featured posts and honors homepage opt-outs', () => {
     const posts = [
+      normalizePost('/blog/hidden.md', '---\ntitle: Hidden\ndate: 2026-08-09\nfeatured: true\nhomepage: false\n---\nHidden'),
       normalizePost('/blog/new.md', '---\ntitle: New\ndate: 2026-08-08\n---\nNew'),
       normalizePost('/blog/older.md', '---\ntitle: Older\ndate: 2026-07-01\nfeatured: true\n---\nOlder'),
       normalizePost('/blog/oldest.md', '---\ntitle: Oldest\ndate: 2026-06-01\n---\nOldest'),
     ]
-    expect(selectHomepagePosts(posts, 2).map((post) => post.slug)).toEqual(['older', 'new'])
+    expect(selectHomepagePosts(posts, 3).map((post) => post.slug)).toEqual(['older', 'new', 'oldest'])
   })
 
   it('sorts newest dated posts first and undated posts last', () => {

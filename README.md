@@ -106,7 +106,7 @@ featured: false
 # 正文
 ```
 
-`pinned: true` 会让文章长期显示在博客列表顶部，`featured: true` 会让文章长期保留在主页博客轮播中。
+`pinned: true` 会让文章长期显示在博客列表顶部，`featured: true` 会让文章优先进入主页博客轮播。`homepage: false` 会从主页轮播中撤下文章，文章仍可在博客列表中阅读。
 
 推送到 `main` 后，GitHub Actions 会自动测试、构建并部署 GitHub Pages。
 
