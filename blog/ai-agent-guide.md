@@ -1,13 +1,13 @@
 ---
-title: AI Agent 入门指南：从选模型、配环境，到真正让 AI 替你工作
+title: AI Agent 入门指南
 date: 2026-11-12
 summary: 从选模型、搭环境和写提示词入手，了解怎样让 AI Agent 独立工作，并验证它交付的结果。
 tags: [AI, Agent, 入门指南]
-pinned: false
+pinned: true
 featured: true
 ---
 
-# AI Agent 入门指南：从选模型、配环境，到真正让 AI 替你工作
+# AI Agent 入门指南
 
 
 

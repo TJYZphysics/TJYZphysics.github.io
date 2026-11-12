@@ -1,13 +1,13 @@
 ---
-title: 当 AI 开始替我们工作，人的注意力却成了最大的瓶颈
+title: Attendion is all we need
 date: 2026-11-12
 summary: 当多个 Agent 同时工作，哪些决定值得打扰人？从汇报、分工和复用谈怎样把注意力留给重要的事。
 tags: [AI, Agent, 注意力]
-pinned: false
+pinned: true
 featured: true
 ---
 
-# 当 AI 开始替我们工作，人的注意力却成了最大的瓶颈
+# Attendion is all we need
 
 最近，我发现了一个很有意思的现象。
 

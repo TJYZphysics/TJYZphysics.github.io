@@ -1,13 +1,13 @@
 ---
-title: 我们究竟应该如何信任 AI？从 Trust 到 Verification
+title: 从 Trust 到 Verification
 date: 2026-11-12
 summary: 用可检查的证据建立对 AI 的信任：设计验证闭环、检验验证工具，并逐步扩大授权。
 tags: [AI, Agent, 验证]
-pinned: false
+pinned: true
 featured: true
 ---
 
-# 我们究竟应该如何信任 AI？从 Trust 到 Verification
+# 从 Trust 到 Verification
 
 最近，我越来越觉得，使用 AI 最重要的能力，可能已经不再是提示词工程了，要向着更顶端的东西靠近了。
 

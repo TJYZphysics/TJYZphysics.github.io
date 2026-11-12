@@ -55,7 +55,16 @@ export default function BlogPostPage() {
           <MarkdownArticle body={post.body} />
           <ReactionBar id={`blog:${post.slug}`} />
         </article>
-        {headings.length > 0 && <aside className="article-toc" aria-label="文章目录"><div><p><List /> 本文目录</p><nav>{headings.map((heading) => <a key={heading.id} className={`toc-depth-${heading.depth}`} href={`#${heading.id}`} onClick={(event) => jumpToHeading(event, heading.id)}>{heading.text}</a>)}</nav></div></aside>}
+        {headings.length > 0 && (
+          <aside className="article-toc" aria-label="文章目录">
+            <div>
+              <p><List /> 本文目录</p>
+              <nav aria-label="文章章节" tabIndex={0}>
+                {headings.map((heading) => <a key={heading.id} className={`toc-depth-${heading.depth}`} href={`#${heading.id}`} onClick={(event) => jumpToHeading(event, heading.id)}>{heading.text}</a>)}
+              </nav>
+            </div>
+          </aside>
+        )}
       </div>
       <GiscusComments />
     </main>
