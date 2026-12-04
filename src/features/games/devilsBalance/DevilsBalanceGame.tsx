@@ -184,6 +184,8 @@ export function DevilsBalanceGame() {
     const root = gameRootRef.current
     if (!root || typeof window === 'undefined') return 0
 
+    if (window.matchMedia?.('(min-width: 1000px)').matches) return window.scrollY
+
     const siteHeader = document.querySelector<HTMLElement>('.site-header')
     const headerOffset = (siteHeader?.getBoundingClientRect().height ?? 0) + 12
     return Math.max(0, window.scrollY + root.getBoundingClientRect().top - headerOffset)
@@ -496,19 +498,21 @@ export function DevilsBalanceGame() {
     <section ref={gameRootRef} className={`db-game db-game--${status}`} aria-labelledby="devils-balance-title" aria-busy={isSettling}>
       <header className="db-game__header">
         <div className="db-game__brand">
-          <span className="db-game__eyebrow">WEIGHT SCALE GAME · 10 CASES</span>
-          <h2 id="devils-balance-title">魔鬼天平</h2>
-          <p>看见投放，看不见数字。用两台天平的比较结果，找出五种颜色的真实重量。</p>
+          <span className="db-game__crest" aria-hidden="true"><Scale /></span>
+          <div>
+            <h2 id="devils-balance-title">魔鬼天平</h2>
+            <p>看见投放，看不见数字。用两台天平的比较结果，找出五种颜色的真实重量。</p>
+          </div>
         </div>
         <div className="db-game__hud">
           <div className="db-game__chip" title="当前回合">
-            <span>TURN</span><strong>{String(history.length + 1).padStart(2, '0')}</strong>
+            <span>回合</span><strong>{String(history.length + 1).padStart(2, '0')}</strong>
           </div>
           <div className="db-game__chip" title="剩余方块总数">
-            <span>BLOCKS</span><strong>{remainingTotal}</strong>
+            <span>方块</span><strong>{remainingTotal}</strong>
           </div>
           <div className={`db-game__chip db-game__chip-status is-${isSettling ? 'settling' : status}`} title="当前状态">
-            <span>STATUS</span><strong>{isSettling ? '结算中' : status === 'playing' ? '进行中' : status === 'won' ? '已获胜' : '已失败'}</strong>
+            <span>状态</span><strong>{isSettling ? '结算中' : status === 'playing' ? '进行中' : status === 'won' ? '已获胜' : '已失败'}</strong>
           </div>
           <div className="db-game__header-tools" aria-label="游戏工具">
             <button type="button" className="db-game__tool-button" onClick={() => { rememberModalScroll(); setRulesOpen(true) }} title="打开规则书">
@@ -542,7 +546,7 @@ export function DevilsBalanceGame() {
 
       <div className="db-game__main">
         <aside className="db-game__panel db-game__vault" aria-label="矿物库存">
-          <div className="db-game__panel-head"><span>MINERAL VAULT</span><small>矿物库存 · 选择投放</small></div>
+          <div className="db-game__panel-head"><h3>矿物库存</h3><small>1–10 g</small></div>
           <div className="db-game__vault-list" role="listbox" aria-label="选择要投放的矿物颜色">
             {COLOR_DEFS.map((color) => {
               const isSelected = selectedColor === color.id
@@ -559,15 +563,14 @@ export function DevilsBalanceGame() {
                   aria-label={`选择${color.fullName}，库存 ${remaining[color.id]}`}
                   style={{ '--piece-color': color.hex, '--piece-soft': color.soft } as CSSProperties}
                 >
-                  <span className="db-game__vault-orb"><i aria-hidden="true" /></span>
-                  <span className="db-game__vault-copy"><b>{color.fullName}</b><small>1–10 g · 未知</small></span>
+                  <i className="db-game__vault-gem" aria-hidden="true" />
+                  <span className="db-game__vault-name">{color.fullName}</span>
                   <strong className="db-game__vault-count">{remaining[color.id]}</strong>
                 </button>
               )
             })}
           </div>
           <div className="db-game__vault-hint">
-            先选择一种矿物，再直接点击目标托盘；也可以使用天平下方的「放入左盘 / 放入右盘」按钮。
             NPC 方块来自无限池，你放入的方块会在「提交测量」时消耗。
           </div>
         </aside>
@@ -575,8 +578,7 @@ export function DevilsBalanceGame() {
         <section className="db-game__panel db-game__arena" aria-label="两台双盘天平实验台">
           <header className="db-game__arena-top">
             <div className="db-game__arena-title">
-              <span>WEIGHT SCALE CHAMBER</span>
-              <strong>双天平实验台</strong>
+              <h3>双天平实验台</h3>
               <p><MousePointer2 aria-hidden="true" />点击托盘直接投放当前矿物，下方按钮提供同样的精确操作。</p>
             </div>
             <div className="db-game__arena-legend" aria-label="实验台图例">
@@ -594,46 +596,46 @@ export function DevilsBalanceGame() {
                 <article key={name} className={`db-game__scale db-game__scale--${tone}`}>
                   <header>
                     <div><Scale aria-hidden="true" /><span>{name}</span><small>{SCALE_ROLES[scaleIndex]}</small></div>
-                    <strong className={`is-${tone}`} aria-label={`${name}结果 ${result ?? '待测量'}`} title={result ? `${name}·${formatResult(result)}` : '待测量'}>{result ?? '?'}</strong>
+                    <strong className={`db-game__readout is-${tone}`} aria-label={`${name}结果 ${result ?? '待测量'}`} title={result ? `${name}·${formatResult(result)}` : '待测量'}>
+                      <span>{result ?? '?'}</span><small>{formatResult(result)}</small>
+                    </strong>
                   </header>
                   <div key={`${name}-${history.length}-${result ?? 'pending'}`} className="db-game__machine">
-                    <div className="db-game__beam" aria-hidden="true" />
-                    <div className="db-game__pivot" aria-hidden="true" />
                     <div className="db-game__stem" aria-hidden="true" />
-                    {[scaleIndex * 2, scaleIndex * 2 + 1].map((panIndex) => {
-                      const isTarget = selectedPanIndex === panIndex
-                      const isHintTarget = hintTargetPan === panIndex
-                      const animationInfo = pieceAnimation?.panIndex === panIndex ? colorInfo(pieceAnimation.color) : null
-                      return (
-                        <div className={`db-game__suspension db-game__suspension--${panIndex % 2 === 0 ? 'left' : 'right'}`} key={PAN_NAMES[panIndex]}>
-                          <span className="db-game__suspension-anchor" aria-hidden="true" />
-                          <span className="db-game__suspension-chain db-game__suspension-chain--near" aria-hidden="true" />
-                          <span className="db-game__suspension-chain db-game__suspension-chain--far" aria-hidden="true" />
-                          <div
-                          key={PAN_NAMES[panIndex]}
-                          className={`db-game__tray db-game__tray--${panIndex % 2 === 0 ? 'left' : 'right'} db-game__tray--interactive ${isTarget ? 'is-target' : ''} ${isHintTarget ? 'is-hint-target' : ''}`}
-                          role="button"
-                          tabIndex={status === 'playing' && !isSettling ? 0 : -1}
-                          onClick={() => placeOnPan(panIndex)}
-                          onKeyDown={(event) => {
-                            if (event.key !== 'Enter' && event.key !== ' ') return
-                            event.preventDefault()
-                            placeOnPan(panIndex)
-                          }}
-                          aria-label={`把${selectedColorInfo.fullName}投放到${PAN_NAMES[panIndex]}`}
-                          aria-pressed={isTarget}
-                          aria-disabled={isSettling || status !== 'playing'}
-                        >
-                          <span className="db-game__dish" aria-hidden="true" />
-                          <div className="db-game__tray-content">
-                            {animationInfo ? <span key={pieceAnimation?.id} className={`db__animated-piece db__animated-piece--${pieceAnimation?.kind}`} style={{ '--piece-color': animationInfo.hex, '--piece-soft': animationInfo.soft } as CSSProperties} aria-hidden="true"><i /></span> : null}
-                            <StockRow pan={npc[panIndex]} source="npc" />
-                            <StockRow pan={playerTrays[panIndex]} source="player" />
+                    <div className="db-game__beam">
+                      {[scaleIndex * 2, scaleIndex * 2 + 1].map((panIndex) => {
+                        const isTarget = selectedPanIndex === panIndex
+                        const isHintTarget = hintTargetPan === panIndex
+                        const animationInfo = pieceAnimation?.panIndex === panIndex ? colorInfo(pieceAnimation.color) : null
+                        return (
+                          <div className={`db-game__suspension db-game__suspension--${panIndex % 2 === 0 ? 'left' : 'right'}`} key={PAN_NAMES[panIndex]}>
+                            <span className="db-game__suspension-chain" aria-hidden="true" />
+                            <div
+                              className={`db-game__tray ${isTarget ? 'is-target' : ''} ${isHintTarget ? 'is-hint-target' : ''}`}
+                              role="button"
+                              tabIndex={status === 'playing' && !isSettling ? 0 : -1}
+                              onClick={() => placeOnPan(panIndex)}
+                              onKeyDown={(event) => {
+                                if (event.key !== 'Enter' && event.key !== ' ') return
+                                event.preventDefault()
+                                placeOnPan(panIndex)
+                              }}
+                              aria-label={`把${selectedColorInfo.fullName}投放到${PAN_NAMES[panIndex]}`}
+                              aria-pressed={isTarget}
+                              aria-disabled={isSettling || status !== 'playing'}
+                            >
+                              <span className="db-game__dish" aria-hidden="true" />
+                              <div className="db-game__tray-content">
+                                {animationInfo ? <span key={pieceAnimation?.id} className={`db__animated-piece db__animated-piece--${pieceAnimation?.kind}`} style={{ '--piece-color': animationInfo.hex, '--piece-soft': animationInfo.soft } as CSSProperties} aria-hidden="true"><i /></span> : null}
+                                <StockRow pan={npc[panIndex]} source="npc" />
+                                <StockRow pan={playerTrays[panIndex]} source="player" />
+                              </div>
+                            </div>
                           </div>
-                          </div>
-                        </div>
-                      )
-                    })}
+                        )
+                      })}
+                    </div>
+                    <div className="db-game__pivot" aria-hidden="true" />
                   </div>
                   <div className="db-game__scale-drop">
                     {[0, 1].map((side) => {
@@ -677,18 +679,18 @@ export function DevilsBalanceGame() {
         </section>
 
         <aside className="db-game__panel db-game__lab" aria-label="推理实验室">
-          <div className="db-game__panel-head"><span>INFERENCE LAB</span><small>推理记录</small></div>
+          <div className="db-game__panel-head"><h3>推理记录</h3></div>
           <div className="db-game__clue" aria-label="已知参照">
             <div className="db-game__clue-icon"><CircleHelp aria-hidden="true" /></div>
             <div className="db-game__clue-copy">
-              <small>INITIAL CLUE · 已知参照</small>
+              <small>已知参照</small>
               <strong className="db-game__clue-value"><BlockToken color={level.reference.color} count={1} label={referenceInfo.fullName} />= {level.reference.weight} g</strong>
             </div>
           </div>
 
           <section className="db-game__candpanel" aria-label="候选解统计">
             <div className="db-game__cand-head">
-              <span>CANDIDATE WEIGHTS</span>
+              <span>候选重量</span>
               <b>{candidates.length} 组候选</b>
             </div>
             <div className="db-game__progress"><i style={{ width: `${progress}%` }} /></div>
@@ -707,7 +709,7 @@ export function DevilsBalanceGame() {
                 )
               })}
             </div>
-            <p className="db-game__cand-note">高亮数字表示该颜色目前已被锁定的重量。</p>
+            <p className="db-game__cand-note">高亮数字为已锁定的重量。</p>
           </section>
 
           <section className="db-game__lab-history" aria-labelledby="db-history-title">
@@ -716,7 +718,7 @@ export function DevilsBalanceGame() {
               <small>{history.length} / {level.maxTurns} 回合</small>
             </div>
             {history.length === 0 ? (
-              <p className="db-game__history-empty">提交测量后，两台天平的结果会记录在这里。</p>
+              <p className="db-game__history-empty">暂无测量记录。</p>
             ) : (
               <div className="db-game__lab-history-list">
                 {history.slice(-9).reverse().map((record) => (
@@ -734,50 +736,49 @@ export function DevilsBalanceGame() {
             )}
           </section>
         </aside>
-      </div>
-
-      <footer className="db-game__footer">
-        <div className="db-game__selection" role="listbox" aria-label="选择矿物颜色">
-          <span className="db-game__selection-note">选择矿物</span>
-          {COLOR_DEFS.map((color) => (
-            <button
-              key={color.id}
-              type="button"
-              className={`db-game__mini ${selectedColor === color.id ? 'is-active' : ''}`}
-              onClick={() => selectColor(color.id)}
-              disabled={isSettling || status !== 'playing'}
-              aria-selected={selectedColor === color.id}
-              role="option"
-              aria-label={color.fullName}
-              title={`${color.fullName} · 库存 ${remaining[color.id]}`}
-              style={{ '--piece-color': color.hex, '--piece-soft': color.soft } as CSSProperties}
-            >
-              <i aria-hidden="true" />
+        <footer className="db-game__footer">
+          <div className="db-game__selection" role="listbox" aria-label="选择矿物颜色">
+            <span className="db-game__selection-note">选择矿物</span>
+            {COLOR_DEFS.map((color) => (
+              <button
+                key={color.id}
+                type="button"
+                className={`db-game__mini ${selectedColor === color.id ? 'is-active' : ''}`}
+                onClick={() => selectColor(color.id)}
+                disabled={isSettling || status !== 'playing'}
+                aria-selected={selectedColor === color.id}
+                role="option"
+                aria-label={color.fullName}
+                title={`${color.fullName} · 库存 ${remaining[color.id]}`}
+                style={{ '--piece-color': color.hex, '--piece-soft': color.soft } as CSSProperties}
+              >
+                <i aria-hidden="true" />
+              </button>
+            ))}
+            <span className="db-game__selection-text">已选：{selectedColorInfo.fullName} · 库存 {remaining[selectedColor]}</span>
+          </div>
+          <div className="db-game__footer-actions">
+            <button type="button" onClick={clearPlayerTrays} disabled={playerCount === 0 || isSettling} title="清空本回合投放" aria-label="清空本回合投放"><Trash2 aria-hidden="true" /><span>清空</span></button>
+            <button type="button" onClick={undoLastMeasurement} disabled={history.length === 0 || status !== 'playing' || isSettling} title="撤销上一轮测量"><Undo2 aria-hidden="true" /><span>撤销上一轮</span></button>
+            <button type="button" onClick={() => resetLevel()} title="重置当前关卡"><RotateCcw aria-hidden="true" /><span>重置本关</span></button>
+            <button type="button" className="db-game__measure" onClick={submitMeasurement} disabled={status !== 'playing' || isSettling} title={`提交测量：消耗 ${playerCount} 枚玩家方块，结算两台天平`}>
+              <Scale aria-hidden="true" /><span>提交测量</span><small>{playerCount}/{level.playerLimit} 已放</small>
             </button>
-          ))}
-          <span className="db-game__selection-text">已选：{selectedColorInfo.fullName} · 库存 {remaining[selectedColor]}</span>
-        </div>
-        <div className="db-game__footer-actions">
-          <button type="button" onClick={clearPlayerTrays} disabled={playerCount === 0 || isSettling} title="清空本回合投放" aria-label="清空本回合投放"><Trash2 aria-hidden="true" /><span>清空</span></button>
-          <button type="button" onClick={undoLastMeasurement} disabled={history.length === 0 || status !== 'playing' || isSettling} title="撤销上一轮测量"><Undo2 aria-hidden="true" /><span>撤销上一轮</span></button>
-          <button type="button" onClick={() => resetLevel()} title="重置当前关卡"><RotateCcw aria-hidden="true" /><span>重置本关</span></button>
-          <button type="button" className="db-game__measure" onClick={submitMeasurement} disabled={status !== 'playing' || isSettling} title={`提交测量：消耗 ${playerCount} 枚玩家方块，结算两台天平`}>
-            <Scale aria-hidden="true" /><span>提交测量 · END TURN</span><small>{playerCount}/{level.playerLimit} 已放</small>
-          </button>
-        </div>
-      </footer>
+          </div>
+        </footer>
+      </div>
 
       {tutorialOpen && levelIndex === 0 ? createPortal((
         <div className="db-game__modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) dismissTutorial() }}>
           <section className="db-game__modal db-game__modal--tutorial" role="dialog" aria-modal="true" aria-labelledby="db-tutorial-title">
             <header className="db-game__modal-header">
-              <div><span className="db-game__modal-kicker">QUICK START · CASE 01</span><h3 id="db-tutorial-title">三分钟上手魔鬼天平</h3></div>
+              <h3 id="db-tutorial-title">三分钟上手魔鬼天平</h3>
               <button type="button" className="db-game__modal-close" onClick={dismissTutorial} aria-label="退出新手引导" title="退出新手引导"><X /></button>
             </header>
             <p className="db-game__modal-lead">你只需要观察方块、安排比较、记录符号。数字不会出现在天平上。</p>
             <ol className="db-game__tutorial-steps">
               <li><b>01</b><div><strong>记住参照</strong><span>本关公开了 {referenceInfo.fullName} = {level.reference.weight}，它是唯一的精确重量。</span></div></li>
-              <li><b>02</b><div><strong>选颜色</strong><span>在左侧“矿物库存”里选中一种颜色，卡片右侧的数字是你的库存。</span></div></li>
+              <li><b>02</b><div><strong>选颜色</strong><span>在「矿物库存」里选中一种颜色，卡片上的数字是你的库存。</span></div></li>
               <li><b>03</b><div><strong>锁定目标</strong><span>选择颜色后点击目标托盘即可直接投放，也可使用天平下方「放入左盘 / 放入右盘」按钮。每回合最多放 {level.playerLimit} 枚。</span></div></li>
               <li><b>04</b><div><strong>提交测量</strong><span>点击底部“提交测量”，两台天平只返回 &gt;、&lt; 或 =，托盘里的方块会被消耗。</span></div></li>
               <li><b>05</b><div><strong>锁定唯一解</strong><span>候选解降到 1 组时获胜；资源耗尽前都可以重置本关重新规划。</span></div></li>
@@ -794,7 +795,7 @@ export function DevilsBalanceGame() {
         <div className="db-game__modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeRules() }}>
           <section className="db-game__modal" role="dialog" aria-modal="true" aria-labelledby="db-rules-title">
             <header className="db-game__modal-header">
-              <div><span className="db-game__modal-kicker">FIELD MANUAL · WEIGHT SCALE GAME</span><h3 id="db-rules-title">规则书</h3></div>
+              <h3 id="db-rules-title">规则书</h3>
               <button type="button" className="db-game__modal-close" onClick={closeRules} aria-label="关闭规则书" title="关闭规则书"><X /></button>
             </header>
             <div className="db-game__rules-grid">
@@ -814,7 +815,7 @@ export function DevilsBalanceGame() {
         <div className="db-game__modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeHint() }}>
           <section className="db-game__modal db-game__modal--hint" role="dialog" aria-modal="true" aria-labelledby="db-hint-title">
             <header className="db-game__modal-header">
-              <div><span className="db-game__modal-kicker">OBSERVATION ASSIST · {hintLevel}/3 UNLOCKED</span><h3 id="db-hint-title">实验提示</h3></div>
+              <h3 id="db-hint-title">实验提示</h3>
               <button type="button" className="db-game__modal-close" onClick={closeHint} aria-label="关闭提示" title="关闭提示"><X /></button>
             </header>
             <div className="db-game__hint-meter" aria-label={`提示已解锁 ${hintLevel} 层，共 3 层`}>

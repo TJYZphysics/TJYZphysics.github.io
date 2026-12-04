@@ -60,14 +60,91 @@ body {
 }
 
 .archive-app.archive-shell:fullscreen {
-  width: calc(100vw / var(--magic-echoes-fullscreen-scale, 1));
-  height: calc(100dvh / var(--magic-echoes-fullscreen-scale, 1));
-  padding: 0 16px;
-  zoom: var(--magic-echoes-fullscreen-scale, 1);
+  width: 100%;
+  height: 100dvh;
+}
+
+@media (max-width: 650px), (max-height: 860px) {
+  .archive-app.archive-shell > .site-header { height: 56px; gap: 12px; }
+  .archive-app.archive-shell > .page-footer { padding-block: 6px; }
+  .archive-app.archive-shell .frame-label { height: 24px; padding-inline: 12px; }
+
+  .archive-app.archive-shell .combat-hud {
+    min-height: 54px;
+    padding: 6px 12px;
+  }
+
+  .archive-app.archive-shell .loadout { padding: 5px 10px 0; }
+  .archive-app.archive-shell .loadout-heading { margin-bottom: 4px; }
+  .archive-app.archive-shell .weapon-slot { gap: 4px; padding-block: 5px; }
+  .archive-app.archive-shell .weapon-glyph { width: 20px; height: 20px; }
+  .archive-app.archive-shell .weapon-title small { margin-top: 2px; }
+  .archive-app.archive-shell .spell-row { padding-block: 5px; }
+  .archive-app.archive-shell .spell-slot { padding-block: 4px; }
+  .archive-app.archive-shell .run-footer { min-height: 28px; padding-inline: 12px; }
+
+  .archive-app.archive-shell .title-composition {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: clamp(16px, 4vh, 32px) clamp(16px, 4vw, 44px) 14px;
+  }
+
+  .archive-app.archive-shell .title-copy h1 {
+    font-size: clamp(36px, min(8vw, 11vh), 70px);
+    letter-spacing: -.045em;
+  }
+
+  .archive-app.archive-shell .title-copy h1 em { letter-spacing: inherit; }
+  .archive-app.archive-shell .eyebrow { margin-bottom: 12px; }
+  .archive-app.archive-shell .title-chinese { margin-top: 9px; }
+  .archive-app.archive-shell .title-premise {
+    max-width: 100%;
+    margin-block: 10px 12px;
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .archive-app.archive-shell .title-actions { flex-wrap: wrap; gap: 6px 18px; }
+  .archive-app.archive-shell .start-button {
+    width: min(205px, 100%);
+    min-width: 0;
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+  .archive-app.archive-shell .start-note { margin-top: 5px; white-space: normal; }
+  .archive-app.archive-shell .title-controls { margin-top: 9px; }
+  .archive-app.archive-shell .title-controls summary { font-size: 11px; }
+  .archive-app.archive-shell .title-controls > div {
+    position: static;
+    min-width: 0;
+    margin-top: 5px;
+    padding: 8px 10px;
+  }
+
+  .archive-app.archive-shell .title-ornament { top: 10%; right: 4%; bottom: 20%; width: 30%; }
+  .archive-app.archive-shell .title-mechanics {
+    position: static;
+    gap: 8px 14px;
+    margin-top: auto;
+    padding-top: 9px;
+  }
+  .archive-app.archive-shell .title-save-note { display: none; }
+
+  .archive-app.archive-shell .menu-panel { padding-block: 6px; }
+  .archive-app.archive-shell .story-panel h2 { font-size: 22px; line-height: 1.35; }
+  .archive-app.archive-shell .story-speaker { margin: 4px 0 3px; }
+  .archive-app.archive-shell .story-text { margin: 6px 0 8px; font-size: 12px; line-height: 1.6; }
+  .archive-app.archive-shell .story-choices button { padding: 6px 10px; }
+  .archive-app.archive-shell .story-choices small { margin-top: 3px; }
+  .archive-app.archive-shell .story-footnote { margin-top: 4px; }
 }
 
 @media (max-width: 650px) {
   .archive-app.archive-shell {
     width: calc(100% - 20px);
   }
+
+  .archive-app.archive-shell .title-copy { width: 100%; }
+  .archive-app.archive-shell .title-ornament { display: none; }
 }

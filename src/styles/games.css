@@ -32,39 +32,43 @@
 
 .game-stage {
   min-height: 560px;
-}
-
-.game-stage.game-stage--magic-echoes {
-  padding: 0;
-  min-height: 0;
   scroll-margin-top: 16px;
 }
 
-.game-stage--magic-echoes::before {
+.game-stage:is(.game-stage--magic-echoes, .game-stage--devils-balance) {
+  padding: 0;
+  min-height: 0;
+}
+
+.game-stage:is(.game-stage--magic-echoes, .game-stage--devils-balance)::before {
   display: none;
+}
+
+.game-stage--devils-balance {
+  container: devils-balance-stage / inline-size;
 }
 
 .magic-echoes-viewport {
   position: relative;
   width: 100%;
+  min-height: clamp(480px, calc(100dvh - 24px), 780px);
   overflow: hidden;
   background: #131210;
 }
 
 .magic-echoes-frame {
   position: absolute;
-  inset: 0 auto auto 0;
+  inset: 0;
   display: block;
-  max-width: none;
+  width: 100%;
+  height: 100%;
   border: 0;
-  transform-origin: top left;
   background: #131210;
 }
 
 .magic-echoes-frame:fullscreen {
-  width: 100vw !important;
-  height: 100dvh !important;
-  transform: none !important;
+  width: 100vw;
+  height: 100dvh;
 }
 
 .game-stage--turing,
@@ -73,26 +77,6 @@
 .game-stage--hat-factory {
   padding: 0;
   background: #09101f;
-}
-
-.game-stage--devils-balance {
-  width: min(1580px, calc(100vw - 28px));
-  max-width: none;
-  margin-left: 50%;
-  padding: 0;
-  overflow: visible;
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  transform: translateX(-50%);
-}
-
-.game-stage--devils-balance::before {
-  display: none;
-}
-
-html[data-color-mode='light'] .game-stage--devils-balance {
-  background: transparent;
 }
 
 .game-stage--turing::before,
@@ -125,6 +109,15 @@ body:has(.game-stage--magic-echoes) .site-header {
   position: absolute;
 }
 
+@media (min-width: 1000px) {
+  .games-page--compact .game-stage {
+    display: grid;
+    min-height: clamp(580px, calc(100dvh - 160px), 820px);
+  }
+
+  .games-page--compact .magic-echoes-viewport { min-height: 430px; }
+}
+
 @media (max-width: 800px) {
   .games-page .game-switcher {
     display: flex;
@@ -147,9 +140,5 @@ body:has(.game-stage--magic-echoes) .site-header {
 
   .game-stage {
     min-height: 500px;
-  }
-
-  .game-stage--devils-balance {
-    width: calc(100vw - 16px);
   }
 }
