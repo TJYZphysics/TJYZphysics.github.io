@@ -205,13 +205,6 @@ export function OpticalDefenseGame() {
   }, [level.id, save.tutorial.completedLevels, tutorialComplete])
 
   useEffect(() => {
-    if (initialSave.save.tutorial.dismissed || initialSave.save.tutorial.completedLevels.includes(level.id)) return
-    requestAnimationFrame(() => workspaceRef.current?.scrollIntoView({ behavior: save.settings.reduceMotion ? 'auto' : 'smooth', block: 'center' }))
-  // This should run only for the first mounted level, not after every setting change.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  useEffect(() => {
     battleRef.current = battle
   }, [battle])
 

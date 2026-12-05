@@ -102,13 +102,6 @@ html[data-color-mode='light'] .game-stage--hat-factory {
   background: #07121e;
 }
 
-body:has(.game-stage--optical-defense) .site-header,
-body:has(.game-stage--devils-balance) .site-header,
-body:has(.game-stage--hat-factory) .site-header,
-body:has(.game-stage--magic-echoes) .site-header {
-  position: absolute;
-}
-
 @media (min-width: 1000px) {
   .games-page--compact .game-stage {
     display: grid;

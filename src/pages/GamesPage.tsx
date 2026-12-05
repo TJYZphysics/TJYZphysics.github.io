@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useLayoutEffect, useRef } from 'react'
+import { lazy, Suspense } from 'react'
 import { BrainCircuit, Box, Factory, Magnet, Scale, ScanLine, Sparkles, WandSparkles } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { usePageMeta } from '../lib/seo'
@@ -43,27 +43,11 @@ export default function GamesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const active = resolveGame(searchParams.get('game'))
   const compact = compactGames.includes(active)
-  const stageRef = useRef<HTMLElement>(null)
-  const gameToReveal = useRef<GameId | null>(null)
-
-  const revealStage = useCallback(() => {
-    stageRef.current?.focus({ preventScroll: true })
-    stageRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
-  }, [])
-
-  useLayoutEffect(() => {
-    if (gameToReveal.current !== active) return
-    gameToReveal.current = null
-    revealStage()
-  }, [active, revealStage])
 
   const selectGame = (game: GameId) => {
-    const reveal = compactGames.includes(game) && window.matchMedia?.('(min-width: 1000px)').matches
-    gameToReveal.current = reveal && game !== active ? game : null
     const next = new URLSearchParams(searchParams)
     next.set('game', game)
     setSearchParams(next, { replace: true })
-    if (reveal && game === active) revealStage()
   }
 
   return (
@@ -82,7 +66,7 @@ export default function GamesPage() {
         ))}
       </nav>
 
-      <section ref={stageRef} tabIndex={-1} aria-label="游戏区域" className={`experiment-stage game-stage game-stage--${active}`}>
+      <section aria-label="游戏区域" className={`experiment-stage game-stage game-stage--${active}`}>
         <Suspense fallback={<div className="experiment-loading">正在装载游戏世界…</div>}>
           {active === 'turing' && <TuringTestGame />}
           {active === 'gomoku-3d' && <Gomoku3DGame />}

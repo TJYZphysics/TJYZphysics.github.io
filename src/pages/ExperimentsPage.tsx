@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef } from 'react'
+import { lazy, Suspense } from 'react'
 import { Atom, Boxes, CircleDot, FlaskConical, Gauge, Magnet, Mountain, Waves } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { usePageMeta } from '../lib/seo'
@@ -29,7 +29,6 @@ export default function ExperimentsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const requested = searchParams.get('experiment')
   const active = experiments.find(({ id }) => id === requested)?.id ?? 'wave'
-  const stage = useRef<HTMLElement>(null)
   usePageMeta({
     title: active === 'chemistry' ? '钔解裂夫 · 化学可视化 | 天津一中物理社' : '互动实验 · 天津一中物理社 | TJYZ Physics',
     description: active === 'chemistry'
@@ -39,17 +38,14 @@ export default function ExperimentsPage() {
   })
 
   function selectExperiment(id: ExperimentId) {
-    if (id === active) {
-      if (id === 'chemistry') stage.current?.scrollIntoView?.({ block: 'start' })
-      return
-    }
+    if (id === active) return
     const params = new URLSearchParams(searchParams)
     params.set('experiment', id)
     setSearchParams(params, { replace: true })
   }
 
   return (
-    <main className={`experiments-page page-pad${active === 'chemistry' ? ' experiments-page--chemistry' : ''}`}>
+    <main className="experiments-page page-pad">
       <header className="page-intro experiment-intro">
         <p>INTERACTIVE LABORATORY</p><h1>Sci-Hub</h1>
         <span>有意思的科学小游戏。</span>
@@ -61,7 +57,7 @@ export default function ExperimentsPage() {
           </button>
         ))}
       </nav>
-      <section ref={stage} className={`experiment-stage experiment-stage--${active}`}>
+      <section className={`experiment-stage experiment-stage--${active}`}>
         <Suspense fallback={<div className="experiment-loading">正在校准实验仪器…</div>}>
           {active === 'three-body' && <ThreeBodyLab />}
           {active === 'collision' && <CollisionLab />}

@@ -77,18 +77,12 @@ function DisplaySettings({ xray, highlightChiralCarbons, autoRotate, reducedMoti
 }
 
 export function ChemistryLab() {
-  const lab = useRef<HTMLElement>(null)
   const [selected, setSelected] = useState(materials[0].id)
   const [xray, toggleXray] = useSavedToggle('tjyz-chemistry-xray')
   const [highlightChiralCarbons, toggleChiralCarbons] = useSavedToggle('tjyz-chemistry-chiral-carbons')
   const [autoRotate, setAutoRotate] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia?.(motionQuery).matches ?? false)
   const material = materials.find(({ id }) => id === selected) ?? materials[0]
-
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => lab.current?.scrollIntoView?.({ block: 'start' }))
-    return () => window.cancelAnimationFrame(frame)
-  }, [])
 
   useEffect(() => {
     const motion = window.matchMedia?.(motionQuery)
@@ -99,7 +93,7 @@ export function ChemistryLab() {
   }, [])
 
   return (
-    <section ref={lab} className="chemistry-lab" aria-labelledby="chemistry-title">
+    <section className="chemistry-lab" aria-labelledby="chemistry-title">
       <header className="chem-header">
         <div>
           <h2 id="chemistry-title">钔解裂夫</h2>

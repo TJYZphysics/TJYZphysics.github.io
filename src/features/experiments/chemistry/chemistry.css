@@ -1,5 +1,4 @@
 .experiments-page .experiment-stage--chemistry {
-  scroll-margin-top: 104px;
   padding: 0;
   border: 0;
   border-radius: 20px;
@@ -9,7 +8,6 @@
 }
 
 .experiment-stage--chemistry::before { display: none; }
-.experiments-page.experiments-page--chemistry { padding-inline: max(24px, calc((100vw - 1260px) / 2)); }
 
 .chemistry-lab {
   --chem-sheet: #151b23;
@@ -35,7 +33,6 @@
   color-scheme: dark;
   line-height: 1.5;
   min-width: 0;
-  scroll-margin-top: 104px;
 }
 
 html[data-color-mode='light'] .chemistry-lab {
@@ -612,10 +609,6 @@ html[data-color-mode='light'] .chemistry-lab {
 .chem-directory__list button[aria-current='true'] { padding-right: 28px; }
 .chem-directory__list button svg { position: absolute; right: 7px; width: 14px; height: 14px; color: var(--chem-measure); }
 .chem-directory__empty { padding: 20px 0; color: var(--chem-muted); font-size: 14px; }
-
-@media (min-width: 1041px) {
-  .experiments-page--chemistry .experiment-switcher { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
 
 @media (max-width: 850px) {
   .chem-header { padding-inline: 19px; }

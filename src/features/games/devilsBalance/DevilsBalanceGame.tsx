@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import {
   AlertTriangle, BookOpen, Check, ChevronLeft, ChevronRight, CircleHelp, History, Lightbulb,
@@ -149,7 +149,6 @@ function LevelButton({ level, active, onClick }: { level: DevilBalanceLevel; act
 }
 
 export function DevilsBalanceGame() {
-  const gameRootRef = useRef<HTMLElement>(null)
   const [levelIndex, setLevelIndex] = useState(0)
   const [turnIndex, setTurnIndex] = useState(0)
   const [selectedColor, setSelectedColor] = useState<ColorId>('red')
@@ -176,60 +175,7 @@ export function DevilsBalanceGame() {
   const [pieceAnimation, setPieceAnimation] = useState<PieceAnimation | null>(null)
   const [hintTargetPan, setHintTargetPan] = useState<number | null>(null)
   const [pendingMeasurement, setPendingMeasurement] = useState<PendingMeasurement | null>(null)
-  const modalScrollY = useRef<number | null>(null)
-  const modalOpen = (tutorialOpen && levelIndex === 0) || rulesOpen || hintOpen || resultOpen
   const isSettling = pendingMeasurement !== null
-
-  const getGameScrollTarget = useCallback(() => {
-    const root = gameRootRef.current
-    if (!root || typeof window === 'undefined') return 0
-
-    if (window.matchMedia?.('(min-width: 1000px)').matches) return window.scrollY
-
-    const siteHeader = document.querySelector<HTMLElement>('.site-header')
-    const headerOffset = (siteHeader?.getBoundingClientRect().height ?? 0) + 12
-    return Math.max(0, window.scrollY + root.getBoundingClientRect().top - headerOffset)
-  }, [])
-
-  const scrollToImmediately = useCallback((top: number) => {
-    const root = document.documentElement
-    const previousScrollBehavior = root.style.scrollBehavior
-    root.style.scrollBehavior = 'auto'
-    window.scrollTo({ top, left: 0, behavior: 'auto' })
-    root.style.scrollBehavior = previousScrollBehavior
-  }, [])
-
-  useLayoutEffect(() => {
-    if (modalOpen || typeof window === 'undefined') return undefined
-
-    const frame = window.requestAnimationFrame(() => {
-      scrollToImmediately(getGameScrollTarget())
-    })
-
-    return () => window.cancelAnimationFrame(frame)
-  }, [getGameScrollTarget, modalOpen, scrollToImmediately])
-
-  const rememberModalScroll = useCallback(() => {
-    if (typeof window !== 'undefined' && modalScrollY.current === null) {
-      modalScrollY.current = window.scrollY
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!modalOpen || typeof window === 'undefined') return undefined
-
-    const scrollY = modalScrollY.current ?? getGameScrollTarget()
-    scrollToImmediately(scrollY)
-    modalScrollY.current = scrollY
-
-    return () => {
-      modalScrollY.current = null
-      const restore = () => scrollToImmediately(scrollY)
-      restore()
-      window.requestAnimationFrame(restore)
-      window.setTimeout(restore, 50)
-    }
-  }, [getGameScrollTarget, modalOpen, scrollToImmediately])
 
   useEffect(() => {
     if (!tutorialOpen && !rulesOpen && !hintOpen && !resultOpen) return undefined
@@ -495,7 +441,7 @@ export function DevilsBalanceGame() {
   }
 
   return (
-    <section ref={gameRootRef} className={`db-game db-game--${status}`} aria-labelledby="devils-balance-title" aria-busy={isSettling}>
+    <section className={`db-game db-game--${status}`} aria-labelledby="devils-balance-title" aria-busy={isSettling}>
       <header className="db-game__header">
         <div className="db-game__brand">
           <span className="db-game__crest" aria-hidden="true"><Scale /></span>
@@ -515,14 +461,14 @@ export function DevilsBalanceGame() {
             <span>状态</span><strong>{isSettling ? '结算中' : status === 'playing' ? '进行中' : status === 'won' ? '已获胜' : '已失败'}</strong>
           </div>
           <div className="db-game__header-tools" aria-label="游戏工具">
-            <button type="button" className="db-game__tool-button" onClick={() => { rememberModalScroll(); setRulesOpen(true) }} title="打开规则书">
+            <button type="button" className="db-game__tool-button" onClick={() => setRulesOpen(true)} title="打开规则书">
               <BookOpen aria-hidden="true" /><span>规则书</span>
             </button>
-            <button type="button" className="db-game__tool-button" onClick={() => { rememberModalScroll(); setHintOpen(true) }} title="打开提示">
+            <button type="button" className="db-game__tool-button" onClick={() => setHintOpen(true)} title="打开提示">
               <Lightbulb aria-hidden="true" /><span>提示</span><b>{hintLevel}/3</b>
             </button>
             {levelIndex === 0 ? (
-              <button type="button" className="db-game__tool-button" onClick={() => { rememberModalScroll(); setTutorialOpen(true) }} title="重新打开新手引导">
+              <button type="button" className="db-game__tool-button" onClick={() => setTutorialOpen(true)} title="重新打开新手引导">
                 <CircleHelp aria-hidden="true" /><span>引导</span>
               </button>
             ) : null}

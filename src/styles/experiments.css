@@ -92,6 +92,13 @@ html[data-theme='claude-dark'] .experiment-stage {
   overflow-wrap: anywhere;
 }
 
+/* Widen the chemistry stage within the desktop gutters without shifting the selector. */
+@media (min-width: 1228px) {
+  .experiment-stage--chemistry {
+    margin-inline: max(-40px, calc((1228px - 100vw) / 2));
+  }
+}
+
 @media (max-width: 800px) {
   .experiments-page .experiment-switcher {
     display: flex;

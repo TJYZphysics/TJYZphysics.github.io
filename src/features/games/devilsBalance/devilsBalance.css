@@ -740,6 +740,7 @@
   justify-items: center;
   align-items: safe center;
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 12px;
   background: #0b080dd9;
 }

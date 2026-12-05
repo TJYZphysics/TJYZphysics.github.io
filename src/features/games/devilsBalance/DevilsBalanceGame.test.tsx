@@ -14,6 +14,19 @@ describe('DevilsBalanceGame interactions', () => {
     vi.restoreAllMocks()
   })
 
+  it('opens and dismisses the first-visit tutorial without scrolling the page', () => {
+    vi.useFakeTimers()
+    window.localStorage.removeItem('tjyz-devils-balance-tutorial-seen')
+    render(<DevilsBalanceGame />)
+
+    expect(screen.getByRole('dialog', { name: '三分钟上手魔鬼天平' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '退出新手引导' }))
+    act(() => vi.advanceTimersByTime(100))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(window.scrollTo).not.toHaveBeenCalled()
+  })
+
   it('places the selected mineral when the player clicks a pan directly', () => {
     render(<DevilsBalanceGame />)
 
