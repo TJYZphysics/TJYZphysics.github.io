@@ -295,35 +295,50 @@ html[data-theme='claude-dark'] .orbit-ring i{background:var(--cyan);box-shadow:0
 
 .markdown-body .markdown-code-block {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
   margin-block: 1.6em;
+  border: 1px solid var(--blog-line, rgba(134, 174, 230, .2));
+  border-radius: 8px;
+  background: var(--blog-code, #172036);
+  box-shadow: 0 14px 30px rgba(12, 22, 42, .13);
 }
 
 .markdown-body .markdown-code-block > pre {
-  margin-block: 0;
-  padding-block-start: 54px;
+  min-width: 0;
+  margin: 0;
+  padding: .75rem .5rem .75rem 1rem;
+  border: 0;
+  box-shadow: none;
+  line-height: 1.5rem;
+}
+
+.markdown-body .markdown-code-block > pre > code {
+  display: block;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
 }
 
 .markdown-code-copy {
-  position: absolute;
-  z-index: 1;
-  inset-block-start: 8px;
-  inset-inline-end: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding-inline: 10px;
-  border: 1px solid rgba(255, 255, 255, .25);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: .125rem .25rem;
+  padding: 0;
+  border: 0;
   border-radius: 6px;
-  color: var(--blog-code-text, #eef4ff);
-  background: rgba(255, 255, 255, .08);
-  font-size: 12px;
-  line-height: 1;
+  color: color-mix(in srgb, var(--blog-code-text, #eef4ff) 74%, transparent);
+  background: transparent;
   cursor: pointer;
 }
 
-.markdown-code-copy:hover {
-  background: rgba(255, 255, 255, .17);
+.markdown-code-copy:hover,
+.markdown-code-copy:focus-visible {
+  color: var(--blog-code-text, #eef4ff);
+  background: rgba(255, 255, 255, .09);
 }
 
 .markdown-code-copy:focus-visible {
@@ -332,6 +347,10 @@ html[data-theme='claude-dark'] .orbit-ring i{background:var(--cyan);box-shadow:0
 }
 
 .markdown-code-copy > svg {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 480px) {
+  .markdown-body .markdown-code-block { margin-inline: -12px; }
 }

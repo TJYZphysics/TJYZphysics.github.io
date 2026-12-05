@@ -49,11 +49,13 @@ const nodeText = (node: ReactNode): string => {
   return ''
 }
 
-const copyLabels = { idle: '复制', copied: '已复制', error: '复制失败' }
+const copyLabels = { idle: '复制代码', copied: '已复制', error: '复制失败' }
+const copyIcons = { idle: Copy, copied: Check, error: X }
 
 function MarkdownCodeBlock({ node: _node, ...props }: ComponentPropsWithoutRef<'pre'> & ExtraProps) {
   const pre = useRef<HTMLPreElement>(null)
   const [status, setStatus] = useState<keyof typeof copyLabels>('idle')
+  const CopyIcon = copyIcons[status]
 
   useEffect(() => {
     if (status === 'idle') return
@@ -74,17 +76,17 @@ function MarkdownCodeBlock({ node: _node, ...props }: ComponentPropsWithoutRef<'
 
   return (
     <div className="markdown-code-block">
+      <pre {...props} ref={pre} />
       <button
         className="markdown-code-copy"
         type="button"
-        aria-label={status === 'idle' ? '复制代码' : undefined}
+        aria-label={copyLabels[status]}
+        title={copyLabels[status]}
         onClick={copyCode}
       >
-        {status === 'copied' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-        {copyLabels[status]}
+        <CopyIcon aria-hidden="true" />
       </button>
       <span className="sr-only" role="status">{status === 'idle' ? '' : copyLabels[status]}</span>
-      <pre {...props} ref={pre} />
     </div>
   )
 }

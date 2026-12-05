@@ -134,7 +134,7 @@ html[data-theme='claude-dark'] .article-page {
 .markdown-body blockquote { border-color: var(--blog-accent) !important; }
 .markdown-body code { color: var(--blog-paper-text); background: var(--blog-inline-code) !important; }
 .markdown-body pre { color: var(--blog-code-text) !important; background: var(--blog-code) !important; border-color: var(--blog-line) !important; }
-.markdown-body pre code { color: inherit !important; }
+.markdown-body pre code { color: inherit !important; background: transparent !important; }
 .markdown-table { width: 100%; margin: 1.8em 0; overflow-x: auto; border: 1px solid var(--blog-line); border-radius: 10px; }
 .markdown-table table { width: 100%; min-width: 560px; border-collapse: collapse; background: color-mix(in srgb, var(--blog-paper) 94%, var(--blog-accent)); }
 .markdown-table th,
