@@ -1,6 +1,6 @@
-import { X, ZoomIn } from 'lucide-react'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import ReactMarkdown from 'react-markdown'
+import { Check, Copy, X, ZoomIn } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react'
+import ReactMarkdown, { type ExtraProps } from 'react-markdown'
 import rehypeHighlight from 'rehype-highlight'
 import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
@@ -49,6 +49,46 @@ const nodeText = (node: ReactNode): string => {
   return ''
 }
 
+const copyLabels = { idle: '复制', copied: '已复制', error: '复制失败' }
+
+function MarkdownCodeBlock({ node: _node, ...props }: ComponentPropsWithoutRef<'pre'> & ExtraProps) {
+  const pre = useRef<HTMLPreElement>(null)
+  const [status, setStatus] = useState<keyof typeof copyLabels>('idle')
+
+  useEffect(() => {
+    if (status === 'idle') return
+    const timeout = window.setTimeout(() => setStatus('idle'), 2500)
+    return () => window.clearTimeout(timeout)
+  }, [status])
+
+  const copyCode = async () => {
+    // Markdown appends one newline when rendering a block.
+    const text = pre.current?.textContent?.replace(/\n$/, '') ?? ''
+    try {
+      await navigator.clipboard.writeText(text)
+      setStatus('copied')
+    } catch {
+      setStatus('error')
+    }
+  }
+
+  return (
+    <div className="markdown-code-block">
+      <button
+        className="markdown-code-copy"
+        type="button"
+        aria-label={status === 'idle' ? '复制代码' : undefined}
+        onClick={copyCode}
+      >
+        {status === 'copied' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+        {copyLabels[status]}
+      </button>
+      <span className="sr-only" role="status">{status === 'idle' ? '' : copyLabels[status]}</span>
+      <pre {...props} ref={pre} />
+    </div>
+  )
+}
+
 export default function MarkdownArticle({ body, className = '' }: { body: string; className?: string }) {
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null)
   const headingIdsByLine = useMemo(() => {
@@ -94,6 +134,7 @@ export default function MarkdownArticle({ body, className = '' }: { body: string
             h1: heading(1),
             h2: heading(2),
             h3: heading(3),
+            pre: MarkdownCodeBlock,
             a: ({ href, children, ...props }) => {
               const external = href?.startsWith('http')
               return <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined} {...props}>{children}</a>

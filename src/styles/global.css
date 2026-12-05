@@ -292,3 +292,46 @@ html[data-theme='claude-dark'] .orbit-ring i{background:var(--cyan);box-shadow:0
 @media (prefers-reduced-motion: reduce) {
   .site-header .primary-nav { transition: none; transform: none; }
 }
+
+.markdown-body .markdown-code-block {
+  position: relative;
+  margin-block: 1.6em;
+}
+
+.markdown-body .markdown-code-block > pre {
+  margin-block: 0;
+  padding-block-start: 54px;
+}
+
+.markdown-code-copy {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding-inline: 10px;
+  border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: 6px;
+  color: var(--blog-code-text, #eef4ff);
+  background: rgba(255, 255, 255, .08);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.markdown-code-copy:hover {
+  background: rgba(255, 255, 255, .17);
+}
+
+.markdown-code-copy:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.markdown-code-copy > svg {
+  width: 14px;
+  height: 14px;
+}

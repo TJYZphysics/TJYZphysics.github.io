@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import MarkdownArticle, { getArticleHeadings } from './MarkdownArticle'
 
@@ -35,5 +36,17 @@ describe('MarkdownArticle', () => {
 
     expect(container.querySelector('.markdown-table table')).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Q' })).toBeInTheDocument()
+  })
+
+  it('copies the original text of a highlighted code block', async () => {
+    const user = userEvent.setup()
+    const source = ['if (ready) {', '  console.log("<实验> & 数据")', '}', ''].join('\n')
+    const body = ['行内 `code`', '', '```js', source, '```'].join('\n')
+    render(<MarkdownArticle body={body} />)
+
+    await user.click(screen.getByRole('button', { name: '复制代码' }))
+
+    expect(await navigator.clipboard.readText()).toBe(source)
+    expect(screen.getByRole('status')).toHaveTextContent('已复制')
   })
 })
