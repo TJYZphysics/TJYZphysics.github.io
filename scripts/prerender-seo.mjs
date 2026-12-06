@@ -49,6 +49,8 @@ function renderMarkdown(md, headingShift = 0) {
   let inTable = false
   let tableRows = []
   let inQuote = false
+  let openFence = ''
+  let codeLines = []
   const closeList = () => {
     if (listType) { out.push(`</${listType}>`); listType = null }
   }
@@ -58,10 +60,26 @@ function renderMarkdown(md, headingShift = 0) {
   const closeQuote = () => {
     if (inQuote) { out.push('</blockquote>'); inQuote = false }
   }
+  const closeCode = () => {
+    out.push(`<pre><code>${escapeHtml(codeLines.join('\n'))}</code></pre>`)
+    openFence = ''
+    codeLines = []
+  }
 
   for (const raw of md.split('\n')) {
     const line = raw.replace(/\r$/, '')
     const trimmed = line.trim()
+    const fence = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/)
+    if (openFence) {
+      if (fence?.[1].startsWith(openFence) && !fence[2].trim()) closeCode()
+      else codeLines.push(line)
+      continue
+    }
+    if (fence && (fence[1][0] === '~' || !fence[2].includes('`'))) {
+      closeList(); closeTable(); closeQuote()
+      openFence = fence[1]
+      continue
+    }
 
     if (trimmed.startsWith('|') && trimmed.includes('|')) {
       closeList(); closeQuote()
@@ -107,6 +125,7 @@ function renderMarkdown(md, headingShift = 0) {
     out.push(`<p>${renderInline(line)}</p>`)
   }
   closeList(); closeTable(); closeQuote()
+  if (openFence) closeCode()
   return out.join('\n')
 }
 
@@ -223,6 +242,8 @@ ${ld}    <script>
       th{color:#fff;background:#0d1730}
       blockquote{border-left:3px solid #63e7ff;margin:1rem 0;padding:.2rem 0 .2rem 1rem;color:#9fb0c9}
       code{background:#0d1730;padding:.1rem .4rem;border-radius:.3rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em}
+      pre{overflow-x:auto;background:#0d1730;padding:1rem;border-radius:.5rem;margin:0 0 1rem}
+      pre code{padding:0}
       .cards{display:grid;gap:1rem;margin-top:1.5rem}
       .card{border:1px solid #1c2946;border-radius:.6rem;padding:1rem 1.1rem}
       .card b{color:#fff;display:block;margin-bottom:.2rem}

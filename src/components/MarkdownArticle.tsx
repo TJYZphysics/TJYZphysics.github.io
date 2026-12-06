@@ -27,17 +27,31 @@ const slugBase = (value: string) => stripInlineMarkdown(value)
   .replace(/[^\p{Letter}\p{Number}\u4e00-\u9fff-]+/gu, '-')
   .replace(/^-+|-+$/g, '') || 'section'
 
-export function getArticleHeadings(body: string): ArticleHeading[] {
+function getArticleHeadingLines(body: string) {
   const counts = new Map<string, number>()
-  return body.split('\n').flatMap((line) => {
+  let openFence = ''
+  return body.split(/\r?\n/).flatMap((line, index) => {
+    const fence = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/)
+    if (openFence) {
+      if (fence?.[1].startsWith(openFence) && !fence[2].trim()) openFence = ''
+      return []
+    }
+    if (fence && (fence[1][0] === '~' || !fence[2].includes('`'))) {
+      openFence = fence[1]
+      return []
+    }
     const match = line.match(/^(#{1,3})\s+(.+?)\s*#*\s*$/)
     if (!match) return []
     const text = stripInlineMarkdown(match[2])
     const base = slugBase(text)
     const count = counts.get(base) ?? 0
     counts.set(base, count + 1)
-    return [{ depth: match[1].length, id: count ? `${base}-${count}` : base, text }]
+    return [{ line: index + 1, depth: match[1].length, id: count ? `${base}-${count}` : base, text }]
   })
+}
+
+export function getArticleHeadings(body: string): ArticleHeading[] {
+  return getArticleHeadingLines(body).map(({ depth, id, text }) => ({ depth, id, text }))
 }
 
 const nodeText = (node: ReactNode): string => {
@@ -93,20 +107,10 @@ function MarkdownCodeBlock({ node: _node, ...props }: ComponentPropsWithoutRef<'
 
 export default function MarkdownArticle({ body, className = '' }: { body: string; className?: string }) {
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null)
-  const headingIdsByLine = useMemo(() => {
-    const ids = new Map<number, string>()
-    const counts = new Map<string, number>()
-    body.split('\n').forEach((line, index) => {
-      const match = line.match(/^(#{1,3})\s+(.+?)\s*#*\s*$/)
-      if (!match) return
-      const text = stripInlineMarkdown(match[2])
-      const base = slugBase(text)
-      const count = counts.get(base) ?? 0
-      counts.set(base, count + 1)
-      ids.set(index + 1, count ? `${base}-${count}` : base)
-    })
-    return ids
-  }, [body])
+  const headingIdsByLine = useMemo(
+    () => new Map(getArticleHeadingLines(body).map(({ line, id }) => [line, id])),
+    [body],
+  )
 
   useEffect(() => {
     if (!lightbox) return

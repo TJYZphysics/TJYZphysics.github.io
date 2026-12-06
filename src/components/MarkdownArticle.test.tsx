@@ -15,6 +15,19 @@ describe('MarkdownArticle', () => {
     expect(container.querySelector('[id="运动方程-1"]')).toBeInTheDocument()
   })
 
+  it('skips headings inside code fences when building the table of contents', () => {
+    const body = [
+      '## 提示词',
+      '````md', '## 提示词', '```', '## 示例', '````',
+      '~~~text', '## 示例', '~~~',
+      '## 提示词',
+    ].join('\n')
+    const headings = getArticleHeadings(body)
+    expect(headings.map(({ id }) => id)).toEqual(['提示词', '提示词-1'])
+    const { container } = render(<MarkdownArticle body={body} />)
+    expect([...container.querySelectorAll('h2')].map(({ id }) => id)).toEqual(headings.map(({ id }) => id))
+  })
+
   it('renders KaTeX, highlighted code and an accessible image lightbox', () => {
     render(<MarkdownArticle body={'## 方程\n\n$E=mc^2$\n\n```js\nconst c = 3\n```\n\n![实验图](/experiment.png)'} />)
     expect(document.querySelector('.katex')).toBeInTheDocument()
